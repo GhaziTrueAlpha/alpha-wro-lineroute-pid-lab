@@ -6,3 +6,6 @@
 ## v0.4.0 — 2021-10-01
 - document Implement basic PID controller with output and integral clamps implementation notes in DEVLOG
 
+## v0.5.0 — 2021-10-12
+- review Implement basic PID controller with output and integral clamps implementation notes in DEVLOG
+
