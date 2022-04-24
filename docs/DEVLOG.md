@@ -9,3 +9,6 @@
 ## v0.5.0 — 2021-10-12
 - review Implement basic PID controller with output and integral clamps implementation notes in DEVLOG
 
+## v0.7.0 — 2022-04-24
+- outline Add derivative low-pass, integral decay and coast helper for lost lines implementation notes in DEVLOG
+
