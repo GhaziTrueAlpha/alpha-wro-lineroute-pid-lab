@@ -12,3 +12,6 @@
 ## v0.7.0 — 2022-04-24
 - outline Add derivative low-pass, integral decay and coast helper for lost lines implementation notes in DEVLOG
 
+## v0.9.0 — 2023-12-08
+- expand Simulate noisy line following with deterministic seeds and scoring implementation notes in DEVLOG
+
