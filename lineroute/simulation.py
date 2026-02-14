@@ -98,20 +98,26 @@ def run(track, pid, profile=None):
     pid.reset()
     rng = random.Random(profile.seed)
     x, y, heading, tangent_x, tangent_y = track.point_at(0.0)
+    # Positive start_offset places the robot to the left of the route direction.
     x += -tangent_y * profile.start_offset
     y += tangent_x * profile.start_offset
     heading += profile.start_heading
     end_x, end_y = track.points[-1]
     elapsed = 0.0
+    lost_time = 0.0
     errors = []
     steps = 0
     completed = False
     while elapsed < profile.max_time - 1e-12:
         projection = track.project(x, y)
-        reading = projection.signed_offset
-        if profile.noise > 0.0:
-            reading += rng.gauss(0.0, profile.noise)
-        steering = pid.update(reading, profile.dt)
+        if track.in_gap(projection.along):
+            steering = pid.coast(profile.dt)
+            lost_time += profile.dt
+        else:
+            reading = projection.signed_offset
+            if profile.noise > 0.0:
+                reading += rng.gauss(0.0, profile.noise)
+            steering = pid.update(reading, profile.dt)
         heading -= steering * profile.max_yaw_rate * profile.dt
         speed = profile.speed * max(0.35, 1.0 - 0.45 * abs(steering))
         x += speed * math.cos(heading) * profile.dt
@@ -131,5 +137,5 @@ def run(track, pid, profile=None):
     else:
         mean_abs = rms = max_abs = 0.0
         final_error = abs(track.project(x, y).signed_offset)
-    score = _score(completed, mean_abs, rms, elapsed, 0.0, profile.max_time)
-    return RunResult(completed, elapsed, mean_abs, rms, max_abs, 0.0, final_error, score, steps)
+    score = _score(completed, mean_abs, rms, elapsed, lost_time, profile.max_time)
+    return RunResult(completed, elapsed, mean_abs, rms, max_abs, lost_time, final_error, score, steps)
