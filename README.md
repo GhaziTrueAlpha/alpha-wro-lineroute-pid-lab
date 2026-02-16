@@ -4,15 +4,15 @@
 
 **Stack:** WRO - RoboMission
 
-**Status:** v0.9.0 development checkpoint (2023-12-08)
+**Status:** v0.12.0 development checkpoint (2026-02-16)
 
 ## Recent checkpoints
-- v0.4.0 (2021-10-01): document Implement basic PID controller with output and integral clamps implementation notes in DEVLOG
-- v0.5.0 (2021-10-12): review Implement basic PID controller with output and integral clamps implementation notes in DEVLOG
-- v0.6.0 (2022-04-20): Implement basic PID controller with output and integral clamps
 - v0.7.0 (2022-04-24): outline Add derivative low-pass, integral decay and coast helper for lost lines implementation notes in DEVLOG
 - v0.8.0 (2023-11-27): Add derivative low-pass, integral decay and coast helper for lost lines
 - v0.9.0 (2023-12-08): expand Simulate noisy line following with deterministic seeds and scoring implementation notes in DEVLOG
+- v0.10.0 (2025-09-01): Simulate noisy line following with deterministic seeds and scoring
+- v0.11.0 (2026-02-14): Coast across line gaps and record lost-line time in simulation score
+- v0.12.0 (2026-02-16): capture Add seeded gain evaluator and coarse PID grid search implementation notes in DEVLOG
 
 ## Next milestone
-- v0.10.0: Simulate noisy line following with deterministic seeds and scoring
+- v0.13.0: Add seeded gain evaluator and coarse PID grid search

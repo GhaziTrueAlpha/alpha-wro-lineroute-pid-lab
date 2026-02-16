@@ -15,3 +15,6 @@
 ## v0.9.0 — 2023-12-08
 - expand Simulate noisy line following with deterministic seeds and scoring implementation notes in DEVLOG
 
+## v0.12.0 — 2026-02-16
+- capture Add seeded gain evaluator and coarse PID grid search implementation notes in DEVLOG
+
