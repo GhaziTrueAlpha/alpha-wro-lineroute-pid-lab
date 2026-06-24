@@ -18,3 +18,6 @@
 ## v0.12.0 — 2026-02-16
 - capture Add seeded gain evaluator and coarse PID grid search implementation notes in DEVLOG
 
+## v0.14.0 — 2026-06-24
+- document Refine best gains locally with caching and validated seed handling implementation notes in DEVLOG
+
