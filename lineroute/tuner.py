@@ -1,6 +1,7 @@
 """Multi-seed PID gain evaluation and autotuning."""
 from __future__ import annotations
 
+import math
 import statistics
 from dataclasses import dataclass, replace
 
@@ -66,10 +67,41 @@ class TuneResult:
         }
 
 
+def _validate_seeds(seeds):
+    try:
+        seed_tuple = tuple(int(seed) for seed in seeds)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("seeds must be integers") from exc
+    if not seed_tuple:
+        raise ValueError("at least one seed is required")
+    if len(seed_tuple) > 5:
+        raise ValueError("at most 5 seeds are supported")
+    if len(set(seed_tuple)) != len(seed_tuple):
+        raise ValueError("seeds must be unique")
+    return seed_tuple
+
+
+def _validate_start_offset(start_offset):
+    value = float(start_offset)
+    if not math.isfinite(value) or abs(value) > 0.5:
+        raise ValueError("start_offset must be finite and within 0.5 m")
+    return value
+
+
 def evaluate_gains(track, kp, ki, kd, profile=None, seeds=DEFAULT_SEEDS, start_offset=DEFAULT_START_OFFSET):
+    if not isinstance(track, Track):
+        raise TypeError("track must be a Track")
+    values = {"kp": float(kp), "ki": float(ki), "kd": float(kd)}
+    for name, value in values.items():
+        if not math.isfinite(value) or value < 0.0:
+            raise ValueError(f"{name} must be finite and non-negative")
+    offset = _validate_start_offset(start_offset)
     base = profile if profile is not None else Profile()
-    kp, ki, kd = round(float(kp), 3), round(float(ki), 3), round(float(kd), 3)
-    runs = tuple(run(track, PIDController(kp, ki, kd), replace(base, seed=seed, start_offset=start_offset)) for seed in seeds)
+    if not isinstance(base, Profile):
+        raise TypeError("profile must be a Profile")
+    seed_tuple = _validate_seeds(seeds)
+    kp, ki, kd = round(values["kp"], 3), round(values["ki"], 3), round(values["kd"], 3)
+    runs = tuple(run(track, PIDController(kp, ki, kd), replace(base, seed=seed, start_offset=offset)) for seed in seed_tuple)
     average_score = statistics.fmean(item.score for item in runs)
     worst_score = max(item.score for item in runs)
     return TuneResult(
@@ -82,8 +114,8 @@ def evaluate_gains(track, kp, ki, kd, profile=None, seeds=DEFAULT_SEEDS, start_o
         max_abs_error=max(item.max_abs_error for item in runs),
         completed=all(item.completed for item in runs),
         runs=runs,
-        seeds=tuple(seeds),
-        start_offset=start_offset,
+        seeds=seed_tuple,
+        start_offset=offset,
     )
 
 
@@ -92,12 +124,30 @@ def _rank(result):
 
 
 def tune(track, profile=None, seeds=DEFAULT_SEEDS, start_offset=DEFAULT_START_OFFSET):
-    base = profile if profile is not None else Profile()
+    if not isinstance(track, Track):
+        raise TypeError("track must be a Track")
+    seed_tuple = _validate_seeds(seeds)
+    offset = _validate_start_offset(start_offset)
+    cache = {}
+
+    def evaluate(kp, ki, kd):
+        key = (round(max(0.0, kp), 3), round(max(0.0, ki), 3), round(max(0.0, kd), 3))
+        if key not in cache:
+            cache[key] = evaluate_gains(track, key[0], key[1], key[2], profile=profile, seeds=seed_tuple, start_offset=offset)
+        return cache[key]
+
     best = None
     for kp in COARSE_KP:
         for ki in COARSE_KI:
             for kd in COARSE_KD:
-                candidate = evaluate_gains(track, kp, ki, kd, profile=base, seeds=seeds, start_offset=start_offset)
+                candidate = evaluate(kp, ki, kd)
                 if best is None or _rank(candidate) < _rank(best):
+                    best = candidate
+    center = best
+    for delta_kp in (-0.15, 0.0, 0.15):
+        for delta_ki in (-0.1, 0.0, 0.1):
+            for delta_kd in (-0.075, 0.0, 0.075):
+                candidate = evaluate(center.kp + delta_kp, center.ki + delta_ki, center.kd + delta_kd)
+                if _rank(candidate) < _rank(best):
                     best = candidate
     return best
