@@ -21,3 +21,6 @@
 ## v0.14.0 — 2026-06-24
 - document Refine best gains locally with caching and validated seed handling implementation notes in DEVLOG
 
+## v0.16.0 — 2026-07-28
+- tighten Add simulator CLI with autotune and fixed-gain evaluation modes implementation notes in DEVLOG
+
